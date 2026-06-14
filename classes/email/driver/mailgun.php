@@ -70,7 +70,7 @@ class Email_Driver_Mailgun extends \Email_Driver
 
 		foreach ($this->attachments['inline'] as $cid => $file)
 		{
-			$post_data['inline'][] = array('filePath' => $file['file'][0], 'remoteName' => substr($cid, 4));
+			$post_data['inline'][] = array('filePath' => $file['file'][0], 'remoteName' => substr((string) $cid, 4));
 		}
 
 		// And send the message out

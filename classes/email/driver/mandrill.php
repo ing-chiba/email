@@ -115,7 +115,7 @@ class Email_Driver_Mandrill extends \Email_Driver
 		{
 			if (\Str::starts_with($attachment['mime'], 'image/'))
 			{
-				$name = substr($cid, 4); // remove cid:
+				$name = substr((string) $cid, 4); // remove cid:
 
 				$images[] = array(
 					'type'    => $attachment['mime'],

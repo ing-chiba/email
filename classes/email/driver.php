@@ -222,7 +222,7 @@ abstract class Email_Driver
 		if ($auto_attach)
 		{
 			// Auto attach all images
-			preg_match_all("/(src|background)=\"(.*)\"/Ui", $html, $images);
+			preg_match_all("/(src|background)=\"(.*)\"/Ui", (string) $html, $images);
 			if ( ! empty($images[2]))
 			{
 				foreach ($images[2] as $i => $image_url)
@@ -240,7 +240,7 @@ abstract class Email_Driver
 
 						// and remove it
 						unlink($file);
-						$html = preg_replace("/".$images[1][$i]."=\"".preg_quote($image_url, '/')."\"/Ui", $images[1][$i]."=\"".$cid."\"", $html);
+						$html = preg_replace("/".$images[1][$i]."=\"".preg_quote($image_url, '/')."\"/Ui", $images[1][$i]."=\"".$cid."\"", (string) $html);
 					}
 					// Don't attach absolute urls
 					elseif ( ! preg_match('/(^http\:\/\/|^https\:\/\/|^\/\/|^cid\:|^data\:|^#)/Ui', $image_url))
@@ -250,13 +250,13 @@ abstract class Email_Driver
 						{
 							$this->attach($image_url, true, $cid);
 						}
-						$html = preg_replace("/".$images[1][$i]."=\"".preg_quote($image_url, '/')."\"/Ui", $images[1][$i]."=\"".$cid."\"", $html);
+						$html = preg_replace("/".$images[1][$i]."=\"".preg_quote($image_url, '/')."\"/Ui", $images[1][$i]."=\"".$cid."\"", (string) $html);
 					}
 
 					// Deal with relative protocol URI's if needed
 					elseif ($scheme = $this->get_config('relative_protocol_replacement', false) and strpos($image_url, '//') === 0)
 					{
-						$html = preg_replace("/".$images[1][$i]."=\"".preg_quote($image_url, '/')."\"/Ui", $images[1][$i]."=\"".$scheme.substr($image_url, 2)."\"", $html);
+						$html = preg_replace("/".$images[1][$i]."=\"".preg_quote($image_url, '/')."\"/Ui", $images[1][$i]."=\"".$scheme.substr($image_url, 2)."\"", (string) $html);
 					}
 				}
 			}
@@ -640,7 +640,7 @@ abstract class Email_Driver
 
 		$disp = ($inline) ? 'inline' : 'attachment';
 
-		$cid = empty($cid) ? 'cid:'.md5($file[1]) : trim($cid);
+		$cid = empty($cid) ? 'cid:'.md5((string) $file[1]) : trim($cid);
 		$cid = strpos($cid, 'cid:') === 0 ? $cid : 'cid:'.$cid;
 
 		// Fetch the file mime type.
@@ -1027,7 +1027,7 @@ abstract class Email_Driver
 			$return .= '--'.$boundary.$newline;
 			$return .= 'Content-Type: '.$attachment['mime'].'; name="'.$attachment['file'][1].'"'.$newline;
 			$return .= 'Content-Transfer-Encoding: base64'.$newline;
-			$type === 'inline' and $return .= 'Content-ID: <'.substr($attachment['cid'], 4).'>'.$newline;
+			$type === 'inline' and $return .= 'Content-ID: <'.substr((string) $attachment['cid'], 4).'>'.$newline;
 			$return .= 'Content-Disposition: '.$type.'; filename="'.$attachment['file'][1].'"'.$newline.$newline;
 			$return .= $attachment['contents'].$newline.$newline;
 		}
@@ -1043,7 +1043,7 @@ abstract class Email_Driver
 	protected function get_message_id()
 	{
 		$from = $this->config['from']['email'];
-		return "<".uniqid('').strstr($from, '@').">";
+		return "<".uniqid('').strstr((string) $from, '@').">";
 	}
 
 	/**
@@ -1054,7 +1054,7 @@ abstract class Email_Driver
 	protected function get_mail_type()
 	{
 		$return = $this->config['is_html'] ? 'html' : 'plain' ;
-		$alt = trim($this->alt_body);
+		$alt = trim((string) $this->alt_body);
 		$return .= ($this->config['is_html'] and ! empty($alt)) ? '_alt' : '';
 		$return .= ($this->config['is_html'] and count($this->attachments['inline'])) ? '_inline' : '';
 		$return .= (count($this->attachments['attachment'])) ? '_attach' : '';
@@ -1151,11 +1151,11 @@ abstract class Email_Driver
 				case 'html_attach':
 				case 'html_inline':
 					$body .= '--'.$this->boundaries[0].$newline;
-					$text_type = (stripos($this->type, 'html') !== false) ? 'html' : 'plain';
+					$text_type = (stripos((string) $this->type, 'html') !== false) ? 'html' : 'plain';
 					$body .= 'Content-Type: text/'.$text_type.'; charset="'.$charset.'"'.$newline;
 					$body .= 'Content-Transfer-Encoding: '.$encoding.$newline.$newline;
 					$body .= $this->body.$newline.$newline;
-					$attach_type = (stripos($this->type, 'attach') !== false) ? 'attachment' : 'inline';
+					$attach_type = (stripos((string) $this->type, 'attach') !== false) ? 'attachment' : 'inline';
 					$body .= $this->get_attachment_headers($attach_type, $this->boundaries[0]);
 					$body .= '--'.$this->boundaries[0].'--';
 					break;
@@ -1178,7 +1178,7 @@ abstract class Email_Driver
 				case 'html_inline_attach':
 					$body .= '--'.$this->boundaries[0].$newline;
 					$body .= 'Content-Type: multipart/alternative;'.$newline."\t boundary=\"{$this->boundaries[1]}\"".$newline.$newline;
-					if (stripos($this->type, 'alt') !== false)
+					if (stripos((string) $this->type, 'alt') !== false)
 					{
 						$body .= '--'.$this->boundaries[1].$newline;
 						$body .= 'Content-Type: text/plain; charset="'.$charset.'"'.$newline;
@@ -1189,7 +1189,7 @@ abstract class Email_Driver
 					$body .= 'Content-Type: text/html; charset="'.$charset.'"'.$newline;
 					$body .= 'Content-Transfer-Encoding: '.$encoding.$newline.$newline;
 					$body .= $this->body.$newline.$newline;
-					if (stripos($this->type, 'inline') !== false)
+					if (stripos((string) $this->type, 'inline') !== false)
 					{
 						$body .= $this->get_attachment_headers('inline', $this->boundaries[1]);
 						$body .= $this->alt_body.$newline.$newline;
@@ -1245,7 +1245,7 @@ abstract class Email_Driver
 	{
 		$length = ($length > 76) ? 76 : $length;
 		$is_html and $message = preg_replace('/[\r\n\t ]+/m', ' ', $message);
-		$message = wordwrap($message, $length, $newline, false);
+		$message = wordwrap((string) $message, $length, $newline, false);
 
 		return $message;
 	}
@@ -1339,7 +1339,7 @@ abstract class Email_Driver
 	{
 		$html = str_replace(array('<br />', '<br>'), array($newline, $newline), $html);
 		$html = preg_replace('/[ |	]{2,}/m', ' ', $html);
-		$html = trim(strip_tags(preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/s', '', $html)));
+		$html = trim(strip_tags((string) preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/s', '', (string) $html)));
 		$lines = explode($newline, $html);
 		$result = array();
 		$first_newline = true;

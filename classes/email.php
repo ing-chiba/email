@@ -72,7 +72,7 @@ class Email
 			$config['newline'] = str_replace(array('\n', '\r', '\r\n'), array("\n", "\r", "\r\n"), $config['newline']);
 		}
 
-		$driver = '\\Email_Driver_'.ucfirst(strtolower($config['driver']));
+		$driver = '\\Email_Driver_'.ucfirst(strtolower((string) $config['driver']));
 
 		if( ! class_exists($driver, true))
 		{

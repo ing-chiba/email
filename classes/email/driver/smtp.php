@@ -114,7 +114,7 @@ class Email_Driver_Smtp extends \Email_Driver
 		// Prepare for data sending
 		$this->smtp_send('DATA', 354);
 
-		$lines = explode($this->config['newline'], $message['header'].preg_replace('/^\./m', '..$1', $message['body']));
+		$lines = explode($this->config['newline'], $message['header'].preg_replace('/^\./m', '..$1', (string) $message['body']));
 
 		foreach($lines as $line)
 		{
@@ -147,7 +147,7 @@ class Email_Driver_Smtp extends \Email_Driver
 		}
 
 		// add a transport if not given
-		if (strpos($this->config['smtp']['host'], '://') === false)
+		if (strpos((string) $this->config['smtp']['host'], '://') === false)
 		{
 			$this->config['smtp']['host'] = 'tcp://'.$this->config['smtp']['host'];
 		}
@@ -197,7 +197,7 @@ class Email_Driver_Smtp extends \Email_Driver
 		}
 
 		// Enable TLS encryption if needed, and we're connecting using TCP
-		if (\Arr::get($this->config, 'smtp.starttls', false) and strpos($this->config['smtp']['host'], 'tcp://') === 0)
+		if (\Arr::get($this->config, 'smtp.starttls', false) and strpos((string) $this->config['smtp']['host'], 'tcp://') === 0)
 		{
 			try
 			{
@@ -250,8 +250,8 @@ class Email_Driver_Smtp extends \Email_Driver
 	protected function smtp_authenticate()
 	{
 		// Encode login data
-		$username = base64_encode($this->config['smtp']['username']);
-		$password = base64_encode($this->config['smtp']['password']);
+		$username = base64_encode((string) $this->config['smtp']['username']);
+		$password = base64_encode((string) $this->config['smtp']['password']);
 
 		try
 		{
